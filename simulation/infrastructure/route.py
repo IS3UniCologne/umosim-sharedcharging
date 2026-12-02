@@ -134,7 +134,7 @@ class PublicTransitRoute(Route):
         else:
             self._route_stops = stops
         if segments is None:
-            # pyrefly: ignore[bad-override-mutable-attribute], see TODO on Route
+            # pyrefly: ignore[bad-override], see TODO on Route
             self._route_segments: list[RouteSegment] = []
         else:
             self._route_segments = segments

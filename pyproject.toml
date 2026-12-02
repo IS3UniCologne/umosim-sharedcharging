@@ -53,6 +53,7 @@ typing = [
   "pandas-stubs>=3.0.5.260730",
   "types-shapely>=2.1.0.20260728",
   "types-geopandas>=1.1.4.20260807",
+  "types-geojson>=3.3.0.20261122",
 ]
 
 docs = [
