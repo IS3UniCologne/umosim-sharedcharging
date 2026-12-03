@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-from simulation.infrastructure.charging_stations.charging_station import ChargingStation
 from simulation.helper.time import MINUTES_PER_HOUR, SimulationTimeConverter
+from simulation.infrastructure.charging_stations.charging_station import ChargingStation
 
 if TYPE_CHECKING:
     from collections.abc import Generator
+
     from simpy import Event
 
     from simulation.context.simulation_context import SimulationContext
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
     )
     from simulation.helper.types import RegionId
     from simulation.world.markets.auction import Auction
+    from simulation.world.markets.central_charging_planner import CentralChargingPlanner
     from simulation.world.markets.shared_charging_auction import SharedChargingAuction
 
 
@@ -42,6 +44,7 @@ class ChargingInfrastructure:
         "_charging_stations",
         "_charging_stations_by_location",
         "_location_list",
+        "_planner",
         "_power_list",
         "_queue_size_list",
         "_sim",
@@ -86,6 +89,7 @@ class ChargingInfrastructure:
         )  # updates charging prices at each hour
 
         self._auction = self._initialize_auction(auction_config)
+        self._planner = self._initialize_planner()
 
     def _initialize_auction(
         self, auction_config: SharedChargingAuctionConfig | None
@@ -104,6 +108,19 @@ class ChargingInfrastructure:
 
         else:
             return None
+
+    def _initialize_planner(self) -> CentralChargingPlanner | None:
+        planner_config = self._charging_infra_config.PLANNER_CONFIG
+        if planner_config is None:
+            return None
+        if self._charging_infra_config.AUCTION_CONFIG:
+            raise ValueError(
+                "A charging infrastructure is coordinated either by an auction or by a "
+                "central planner, not both."
+            )
+        return planner_config.PLANNER_TYPE(
+            sim=self._sim, charging_infrastructure=self, planner_config=planner_config
+        )
 
     def _initialise_charging_stations(self) -> None:
         for i, location in enumerate(self._location_list):
@@ -176,6 +193,11 @@ class ChargingInfrastructure:
     def auction(self) -> Auction | None:
         """Coordination auction, or None if not configured."""
         return self._auction
+
+    @property
+    def planner(self) -> CentralChargingPlanner | None:
+        """Central charging planner, or None if not configured."""
+        return self._planner
 
     def get_locations(self) -> list[RegionId]:
         """Region ids with charging stations."""

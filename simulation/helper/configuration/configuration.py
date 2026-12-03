@@ -84,6 +84,7 @@ from simulation.operator.shared_vehicle_search_engine import SharedVehicleSearch
 from simulation.operator.vehicle_allocation_engine import AllocationEngine
 from simulation.operator.vehicle_fleet import VehicleFleet
 from simulation.world.markets.auction import Auction
+from simulation.world.markets.central_charging_planner import CentralChargingPlanner
 
 if TYPE_CHECKING:
     # Careful moving stuff here, pydantic needs to check type hints at runtime!
@@ -460,6 +461,9 @@ class ChargingInfrastructureConfig(BaseModel):
     # market: ChargingInfrastructure only runs the shared charging auction
     AUCTION_CONFIG: SharedChargingAuctionConfig | None = Field(default=None)
 
+    # central planning instead of a market (social planner benchmark)
+    PLANNER_CONFIG: CentralChargingPlannerConfig | None = Field(default=None)
+
     # Instance is put here after creation, so the operator gets a reference
     instance: ChargingInfrastructure | None = Field(default=None, exclude=True)
 
@@ -557,6 +561,10 @@ class RideHailingUncoordinatedChargingOperationsConfig(RideHailingOperationsConf
 
 class RideHailingSharedChargingOperationsConfig(RideHailingOperationsConfig):
     """Configuration for shared, coordinated charging operations."""
+
+
+class RideHailingCentrallyPlannedChargingOperationsConfig(RideHailingOperationsConfig):
+    """Configuration for charging operations delegated to a central planner."""
 
 
 class RideHailingMPChargingOperationsConfig(RideHailingOperationsConfig):
@@ -682,6 +690,19 @@ class SharedChargingAuctionConfig(AuctionConfig):
     AUCTION_INTERVAL: int = Field(gt=0)
     TIMESLOT_DURATION: int = Field(gt=0)
     AUCTION_LOOKAHEAD: int = Field(ge=0)
+
+
+class CentralChargingPlannerConfig(ConfigBaseModel):
+    """Configuration for the central charging planner (social planner benchmark)."""
+
+    PLANNER_TYPE: type[CentralChargingPlanner] = CentralChargingPlanner
+
+    PLANNING_START: int = Field(ge=0, default=0)
+    PLANNING_INTERVAL: int = Field(gt=0)
+
+    # TODO add base type once we have one
+    CHARGING_ALGORITHM_TYPE: type
+    LOW_SOC_PENALTY: int = Field(gt=0)
 
 
 class Configuration:

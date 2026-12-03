@@ -164,6 +164,7 @@ project-excludes = [
   "simulation/operator/operations_management/operations_public_transport.py",
   "simulation/operator/operations_management/ridehailing_MP_charging_operations.py",
   "simulation/operator/operations_management/ridehailing_base_charging_operations.py",
+  "simulation/operator/operations_management/ridehailing_centrally_planned_charging_operations.py",
   "simulation/operator/operations_management/ridehailing_greedy_charging_operations.py",
   "simulation/operator/operations_management/ridehailing_shared_charging_operations.py",
   "simulation/operator/operations_management/ridehailing_uncoordinated_charging_operations.py",

@@ -233,6 +233,14 @@ class DemandFactory(SimulationBase):
         # Run until simulation ends
         while True:
             try:
+                modifier = self._modifiers.get(spatial_unit, 1.0)
+                if modifier == 0:
+                    self.logger.debug(
+                        "Spatial unit %s is removed from demand generation process",
+                        spatial_unit,
+                    )
+                    break
+
                 # Transform current time to temporal buckets as defined in the demand profile
                 time_bucket = SimulationTimeConverter.convert_to_temporal_bucket(
                     self._time.now(), self._temporal_resolution
@@ -258,14 +266,6 @@ class DemandFactory(SimulationBase):
                     )
                     yield self._env.timeout(time_to_next_bucket)
                     continue
-
-                modifier = self._modifiers.get(spatial_unit, 1.0)
-                if modifier == 0:
-                    self.logger.debug(
-                        "Spatial unit %s is removed from demand generation process",
-                        spatial_unit,
-                    )
-                    break
 
                 # TODO: is this a viable way of modifying exponential sampling using the scale factor?
                 # TODO: if we wait for longer than the timebucket is long, we should probably consider no demand (otherwise we spawn this in the next timebucket and skew the real demand distribution)
