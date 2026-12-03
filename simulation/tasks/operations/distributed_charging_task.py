@@ -109,7 +109,7 @@ class DistributedChargingTask(VehicleTask["RideHailingVehicle"]):
         if isinstance(vehicle, ReservableInterface):
             vehicle.cancel_queued_user_reservation(reason)
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         vehicle = self._vehicle
 
         if vehicle.propulsion_type != PropulsionType.BATTERY_ELECTRIC:

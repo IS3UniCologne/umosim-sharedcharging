@@ -81,7 +81,7 @@ class ServiceWorker(SimulationBase):
         """Operator cost rates for this worker."""
         return self._cost_config
 
-    def run(self) -> Generator[Event, None, None]:
+    def run(self) -> Generator[Event]:
         """
         Wait for queued jobs and execute them until the queue drains.
 
@@ -108,7 +108,7 @@ class ServiceWorker(SimulationBase):
             # Go back to sleep
             self._set_state(ServiceWorkerState.HIBERNATE)
 
-    def execute_job(self, job: ServiceJob) -> Generator[Event, None, None]:
+    def execute_job(self, job: ServiceJob) -> Generator[Event]:
         """Execute assigned service job.
 
         Parameters

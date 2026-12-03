@@ -38,7 +38,7 @@ class RideHailingOperations(Operations):
 
     def _execute_autonomous_charging_session(
         self, charging_session: ChargingSession
-    ) -> Generator[Event, None, None]:
+    ) -> Generator[Event]:
         """Execute autonomous relocation and charging for a vehicle.
 
         Updates ChargingSession with results from the executed tasks.

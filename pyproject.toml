@@ -3,16 +3,15 @@ description     = "Urban Mobility Simulation"
 license         = "MIT"
 name            = "urban-mobility-simulation"
 readme          = "README.md"
-requires-python = ">=3.11, <3.15.0"
+requires-python = ">=3.13, <3.16.0"
 version         = "0.5.2"
 
 classifiers = [
   "Private :: Do Not Upload",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 ]
 
 
@@ -134,7 +133,8 @@ select = [
   "TC",
 ]
 # Skip unused variable rules (`F841`).
-ignore = ["E721"]
+# UP040, UP046 and UP047 would move type aliases and generics to the 3.12 syntax, which can behave differently at runtime (off for now)
+ignore = ["E721", "UP040", "UP046", "UP047"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

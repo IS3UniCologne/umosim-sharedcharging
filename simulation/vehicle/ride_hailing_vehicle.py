@@ -108,9 +108,31 @@ class RideHailingVehicle(Vehicle, ReservableMixin):  # noqa: D101
 
         return total_energy
 
-    def move_to_pick_up_position(  # noqa: D102
+    @property
+    def arrived_at_pick_up_position(self) -> Event:
+        """Event that succeeds when the vehicle reaches the pickup position."""
+        return self._arrived_at_pick_up_position
+
+    def move_to_pick_up_position(
         self, vehicle_assignment: VehicleAllocation
-    ) -> Generator[Event, None, None]:
+    ) -> Generator[Event]:
+        """Drive to the pickup position and succeed ``arrived_at_pick_up_position``.
+
+        Parameters
+        ----------
+        vehicle_assignment : VehicleAllocation
+            Allocation whose transportation alternative holds the route to the pickup.
+
+        Yields
+        ------
+        Event
+            SimPy events while the vehicle drives the route.
+
+        Raises
+        ------
+        Exception
+            If the allocation has no route to the pickup.
+        """
         self._vehicle_assignment = vehicle_assignment
 
         if vehicle_assignment.transportation_alternative.route_to_pickup is None:
@@ -196,9 +218,25 @@ class RideHailingVehicle(Vehicle, ReservableMixin):  # noqa: D101
         self._set_state(VehicleStates.STANDBY)
 
     # TODO: Should this be part of the EnergySystem ?
-    def charge(  # noqa: D102
+    def charge(
         self, charging_time: float, price_per_kWh: float, charge_amount: float = 0
-    ) -> Generator[Event, None, None]:
+    ) -> Generator[Event]:
+        """Refill the energy system and record the added energy in the ledger.
+
+        Parameters
+        ----------
+        charging_time : float
+            Duration of the refill (minutes).
+        price_per_kWh : float
+            Price the ledger records for each kWh.
+        charge_amount : float
+            Energy to add (kWh or Liters). 0 fills up to the capacity.
+
+        Yields
+        ------
+        Event
+            SimPy events while the energy system refills.
+        """
         self._set_state(VehicleStates.CHARGING)
 
         if charge_amount == 0:
@@ -268,11 +306,17 @@ class RideHailingVehicle(Vehicle, ReservableMixin):  # noqa: D101
 
         return go_offline
 
-    def run_shift_check_process(self) -> Generator[Event, None, None]:
+    def run_shift_check_process(self) -> Generator[Event]:
+        """Decide at each shift check whether the driver goes online or offline.
+
+        An offline driver may go online and a standby driver may go offline.
+        A driver in any other state waits for the next check.
+
+        Yields
+        ------
+        Event
+            SimPy timeouts between the shift checks.
         """
-        Run availability decision-making process of drivers
-        :return:
-        """  # noqa: D205, D400
         while True:
             # If the driver is offline we check the decision of getting online
             if self.state is VehicleStates.OFFLINE:

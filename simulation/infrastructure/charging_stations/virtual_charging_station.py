@@ -78,7 +78,7 @@ class VirtualChargingStation(SimulationBase):
         self._current_queue_time = charging_station.current_queue_time
         self._virtual_charging_infrastructure = virtual_charging_infrastructure
 
-    def plug_in_notify(self) -> Generator[Event, None, None]:
+    def plug_in_notify(self) -> Generator[Event]:
         """Forward a plug-in notification to the physical station.
 
         Yields
@@ -89,7 +89,7 @@ class VirtualChargingStation(SimulationBase):
         yield self._env.process(self._physical_charging_station.plug_in_notify())
         assert self._plugs.users == self._physical_charging_station.plugs.users
 
-    def plug_out_notify(self) -> Generator[Event, None, None]:
+    def plug_out_notify(self) -> Generator[Event]:
         """Forward a plug-out notification to the physical station.
 
         Yields
@@ -171,6 +171,11 @@ class VirtualChargingStation(SimulationBase):
     def plugs(self) -> simpy.PriorityResource:
         """Shared plug resource of the physical station."""
         return self._plugs
+
+    @property
+    def physical_charging_station(self) -> ChargingStation:
+        """Real charging station this virtual station stands for."""
+        return self._physical_charging_station
 
     @property
     def power(self) -> float:

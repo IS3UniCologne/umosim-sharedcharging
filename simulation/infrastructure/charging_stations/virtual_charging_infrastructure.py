@@ -243,10 +243,10 @@ class VirtualChargingInfrastructure(SimulationBase):
 
     def _sync_with_real(
         self, charging_station: VirtualChargingStation
-    ) -> Generator[Event, Any, None]:
+    ) -> Generator[Event, Any]:
         assert self._listeners is not None
         location_avail = cast("dict[RegionId, int]", self._availability)
-        cs = charging_station._physical_charging_station  # noqa: SLF001
+        cs = charging_station.physical_charging_station
         # Listener = namedtuple(
         #     "Listener", ["processed_plug_in_event", "processed_plug_out_event"]
         # )

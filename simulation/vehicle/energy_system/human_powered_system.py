@@ -54,7 +54,7 @@ class HumanPoweredSystem(EnergySystem):
         self.logger.debug("Human powered travel for %s meters", distance)
         return 0.0
 
-    def refill(self, amount: float, duration: float) -> Generator[Event, None, None]:
+    def refill(self, amount: float, duration: float) -> Generator[Event]:
         """
         Refill energy. Does nothing for now :).
 

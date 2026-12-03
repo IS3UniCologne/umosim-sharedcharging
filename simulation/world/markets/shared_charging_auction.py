@@ -138,7 +138,7 @@ class SharedChargingAuction(Auction[_Bids, _AllocationsByBidder]):
                 timeslot=timeslot,
             )
 
-    def run(self) -> Generator[Event, None, None]:
+    def run(self) -> Generator[Event]:
         """
         Run one auction round per timeslot until the last timeslot.
 

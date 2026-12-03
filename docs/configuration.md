@@ -53,7 +53,7 @@ The users and their behavior.
 
 - The file defines exactly one `PopulationConfig`. None or several raise an error.
 - Each `PopulationSegmentConfig` gives a `PROPORTION` of the users one `UserConfig`: walking speed, waiting and search limits and the choice model.
-- The proportions must sum to 1.0. On Python 3.11 the check compares floats exactly for now, so proportions like 0.7, 0.2 and 0.1 fail.
+- The proportions must sum to 1.0.
 - The number of users is random. Users arrive per hexagon with the Poisson rates of the demand file, from `START_TIME` to `END_TIME`.
 
 ### `run.py`

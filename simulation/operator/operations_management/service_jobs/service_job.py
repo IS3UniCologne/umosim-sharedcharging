@@ -28,7 +28,7 @@ class ServiceJob(ABC, SimulationBase):
         self._finished = self._env.event()
 
     @abstractmethod
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Execute the job."""
 
     @property

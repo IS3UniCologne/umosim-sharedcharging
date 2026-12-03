@@ -539,7 +539,7 @@ class MetricsTracker(SimulationBase):
             return self._simulation.metrics.all_metrics()
         return self._simulation.metrics.get_metrics_for_classes(list(classes))
 
-    def _job_process(self, name: str) -> Generator[Any, None, None]:
+    def _job_process(self, name: str) -> Generator[Any]:
         job = self._require_job(name)
         try:
             if job.interval is not None:

@@ -68,7 +68,7 @@ class BatterySystem(EnergySystem):
 
         return consumed
 
-    def refill(self, amount: float, duration: float) -> Generator[Event, None, None]:
+    def refill(self, amount: float, duration: float) -> Generator[Event]:
         """
         Charge the battery.
 

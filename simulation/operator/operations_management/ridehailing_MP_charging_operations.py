@@ -62,7 +62,18 @@ class RideHailingMPChargingOperations(RideHailingOperations):
             None
         )
 
-    def execute(self) -> Generator[Event, None, None]:  # noqa: D102
+    def execute(self) -> Generator[Event]:
+        """Run the operations of the operator as a SimPy process.
+
+        Each cycle sends vehicles below the charge threshold to charging stations.
+        The charging algorithm picks the stations.
+        Cycles are ``TIME_BETWEEN_OPERATIONS`` apart.
+
+        Yields
+        ------
+        Event
+            SimPy timeouts between the cycles.
+        """
         # defer some of the initialization to after the operator has registered everything
         self._virtual_charging_infrastructure = VirtualChargingInfrastructure(
             sim=self._sim,
@@ -124,9 +135,7 @@ class RideHailingMPChargingOperations(RideHailingOperations):
                 # and look out for when it arrives
                 self._env.process(self._update_after_arrival(session))
 
-    def _update_after_arrival(
-        self, session: ChargingSession
-    ) -> Generator[Event, Any, None]:
+    def _update_after_arrival(self, session: ChargingSession) -> Generator[Event, Any]:
         # as soon as the pre_queuing or pre_charging checkpoint event is triggered, we know the vehicle has arrived and
         # is either occupying a slot in the queue, at the plugs, or the task has aborted
         yield AnyOf(
@@ -137,7 +146,7 @@ class RideHailingMPChargingOperations(RideHailingOperations):
         availability[session.destination] += 1
         self._virtual_charging_infrastructure.update(availability=availability)
 
-    def _track_session(self, session: ChargingSession) -> Generator[AnyOf, Any, None]:
+    def _track_session(self, session: ChargingSession) -> Generator[AnyOf, Any]:
         yield AnyOf(self._env, [session.finished, self._world.simulation_finished])
         self._job_transactions.append(
             {

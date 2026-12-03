@@ -64,7 +64,7 @@ class RideHailingTripTask(VehicleTask["RideHailingVehicle"]):
         """Get the time the vehicle arrived at the pickup location."""
         return self._vehicle_arrival_time
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         """Execute the ride-hailing trip lifecycle.
 
         1. Dispatch vehicle to user's pickup location and wait
@@ -81,7 +81,7 @@ class RideHailingTripTask(VehicleTask["RideHailingVehicle"]):
         self._user.state = UserState.WAITING_FOR_VEHICLE
         self._vehicle.set_current_request(self._user.transport_request)
         self._env.process(self._vehicle.move_to_pick_up_position(self._allocation))
-        yield self._vehicle._arrived_at_pick_up_position  # noqa: SLF001
+        yield self._vehicle.arrived_at_pick_up_position
         self._vehicle_arrival_time = self._env.now
 
         # Embark
