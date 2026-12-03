@@ -90,20 +90,21 @@ class RandomModeNearestVehicleChoiceModel(ChoiceModelInterface):
     def _select_nearest_vehicle(
         self, user: User, alternatives: list[TransportationAlternative]
     ) -> TransportationAlternative:
-        """
-        Select the nearest vehicle from a list of alternatives.
+        """Select the alternative whose vehicle is nearest to the user.
+
+        A driving vehicle counts from its destination, since its position changes only when a movement ends.
 
         Parameters
         ----------
         user : User
-            The user making the choice.
-        alternatives : list[TransportationAlternative]
-            List of alternatives to choose from.
+            User making the choice.
+        alternatives : list of TransportationAlternative
+            Alternatives to choose from.
 
         Returns
         -------
         TransportationAlternative
-            The alternative with the nearest vehicle.
+            Alternative whose vehicle is nearest to the user.
         """
         if len(alternatives) == 1:
             return alternatives[0]
@@ -113,7 +114,7 @@ class RandomModeNearestVehicleChoiceModel(ChoiceModelInterface):
         min_distance = float("inf")
 
         for alt in alternatives:
-            distance = user.position << alt.vehicle.position
+            distance = user.position << alt.vehicle.destination
 
             if distance < min_distance:
                 min_distance = distance
