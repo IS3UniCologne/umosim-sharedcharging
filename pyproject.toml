@@ -4,7 +4,7 @@ license         = "MIT"
 name            = "urban-mobility-simulation"
 readme          = "README.md"
 requires-python = ">=3.11, <3.15.0"
-version         = "0.4.0"
+version         = "0.5.2"
 
 classifiers = [
   "Private :: Do Not Upload",
@@ -27,7 +27,6 @@ dependencies = [
   "prettytable>=3.18.0",
   "pyarrow>=25.0.0",
   "pydantic>=2.13.4",
-  "rtree>=1.4.1",
   "shapely>=2.1.2",
   "simpy>=4.1.2",
   "statsmodels>=0.14.6",
@@ -54,6 +53,7 @@ typing = [
   "pandas-stubs>=3.0.5.260730",
   "types-shapely>=2.1.0.20260728",
   "types-geopandas>=1.1.4.20260807",
+  "types-geojson>=3.3.0.20261122",
 ]
 
 docs = [

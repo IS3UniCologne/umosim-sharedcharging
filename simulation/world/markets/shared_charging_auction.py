@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 from collections import Counter
-from typing import TYPE_CHECKING, NoReturn, TypeAlias
+from typing import TYPE_CHECKING, NoReturn, TypeAlias, TypedDict
 
 import pandas as pd
 from beartype.door import die_if_unbearable  # like "assert isinstance(...)"
@@ -36,6 +36,28 @@ _Bids: TypeAlias = dict[RegionId, list[tuple[int, float, int]]]
 # Allocation per location: (capacity, clearing price)
 _Allocations: TypeAlias = dict[RegionId, tuple[int, float]]
 _AllocationsByBidder: TypeAlias = dict[int, _Allocations]
+
+
+class AuctionState(TypedDict):
+    """
+    Bids and results of one cleared auction round.
+
+    Attributes
+    ----------
+    timeslot : int
+        Start of the timeslot the round sold.
+    available_capacity : dict of RegionId to int
+        Capacity on sale per location.
+    bids : dict of RegionId to list of (int, float, int)
+        Capacity, bid price and bidder id per location.
+    results : dict of RegionId to dict of int to (int, float)
+        Capacity and clearing price per location and bidder id.
+    """
+
+    timeslot: int
+    available_capacity: dict[RegionId, int]
+    bids: _Bids
+    results: dict[RegionId, dict[int, tuple[int, float]]]
 
 
 class SharedChargingAuction(Auction[_Bids, _AllocationsByBidder]):
@@ -85,7 +107,7 @@ class SharedChargingAuction(Auction[_Bids, _AllocationsByBidder]):
         # results are n=1 tuples of (integer, float)[capacity, clearing price] PER charging station, PER participant (int), charging stations are denoted by h3hex ID (str)
         self._participants: list[BidderInterface[_Bids, _AllocationsByBidder]] = []
         self._bids = {}
-        self._last_auction_state: dict[str, object] = {}
+        self._last_auction_state: AuctionState | None = None
         self._location_results: dict[RegionId, dict[int, tuple[int, float]]] = {}
         self._next_timeslot = (
             self._shared_charging_config.AUCTION_START
@@ -378,6 +400,11 @@ class SharedChargingAuction(Auction[_Bids, _AllocationsByBidder]):
     def lookahead(self) -> int:
         """Time between the opening of a round and the start of the timeslot it sells."""
         return self._shared_charging_config.AUCTION_LOOKAHEAD
+
+    @property
+    def last_auction_state(self) -> AuctionState | None:
+        """Bids and results of the last cleared round, or None before the first round clears."""
+        return self._last_auction_state
 
     def get_auctioned_capacity(self) -> dict[RegionId, int]:
         """Return the capacity per location on sale for the next timeslot."""
