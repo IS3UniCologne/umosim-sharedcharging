@@ -44,7 +44,7 @@ class AutonomousRelocationTask(VehicleTask["RideHailingVehicle"]):
         super().__init__(sim, vehicle, destination)
         self._distance = distance
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         """Relocate vehicle to destination.
 
         Yields

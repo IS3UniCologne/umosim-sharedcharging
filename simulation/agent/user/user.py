@@ -216,7 +216,7 @@ class User(Agent):
         """Get the total energy consumed by the user's activities."""
         return self._energy_consumed
 
-    def run(self) -> Generator[Event, Any, None]:
+    def run(self) -> Generator[Event, Any]:
         """
         Full user lifecycle.
 
@@ -547,7 +547,7 @@ class User(Agent):
 
     def _execute_chosen_alternative(
         self, vehicle_allocation: VehicleAllocation
-    ) -> Generator[Event | Process, Any, None]:
+    ) -> Generator[Event | Process, Any]:
         """Execute the selected transportation alternative via VehicleSession.
 
         Creates the appropriate trip task, wraps it in a VehicleSession,
@@ -629,7 +629,7 @@ class User(Agent):
             vehicle_allocation=vehicle_allocation,
         )
 
-    def walk_to(self, destination: GeodesicPosition) -> Generator[Timeout, Any, None]:
+    def walk_to(self, destination: GeodesicPosition) -> Generator[Timeout, Any]:
         """Walk from current position to a destination.
 
         Parameters
@@ -646,7 +646,7 @@ class User(Agent):
 
     def _walk_to_transit_stop(
         self, vehicle_allocation: VehicleAllocation
-    ) -> Generator[Process, Any, None]:
+    ) -> Generator[Process, Any]:
         """
         Walk to a public transit stop.
 
@@ -676,7 +676,7 @@ class User(Agent):
 
     def _wait_for_transport(
         self, vehicle_allocation: VehicleAllocation
-    ) -> Generator[Any, Any, None]:
+    ) -> Generator[Any, Any]:
         """
         Wait for public transport vehicle to arrive at stop.
 
@@ -705,7 +705,7 @@ class User(Agent):
 
     def _walk(
         self, origin: GeodesicPosition, destination: GeodesicPosition
-    ) -> Generator[Timeout, Any, None]:
+    ) -> Generator[Timeout, Any]:
         """
         Simulate walking from origin to destination.
 

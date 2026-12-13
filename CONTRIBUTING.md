@@ -11,7 +11,7 @@ on this repository.
 
 Prerequisites:
 
-- Python 3.11–3.13
+- Python 3.13–3.15
 - [uv](https://github.com/astral-sh/uv) for dependency management
 
 > [!IMPORTANT]

@@ -57,17 +57,26 @@ class OperationsPublicTransport(OperationsInterface):  # noqa: D101
         self._walking_speed = self._config.user.WALKING_SPEED
         self._bus_velocity = self._config.transit_vehicles["Bus"].VELOCITY_KMH
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
+        """Run the operations of the transit operator as a SimPy process.
+
+        Each minute spawns a bus for every upcoming trip that has none yet.
+        Upcoming trips depart within ``PLANNING_LOOKAHEAD`` minutes.
+        The fleet holds at most ``MAX_BUSSES`` buses.
+        The process ends when interrupted.
+
+        Yields
+        ------
+        Event
+            SimPy timeouts of one minute between the checks.
         """
-        TransitOperator Lifecycle
-        """  # noqa: D200, D400
         while True:
             try:
                 self.logger.debug(
                     "TransitOperator is at time %s", self._time.now_as_str()
                 )
 
-                if len(self._fleet._busses) < self._operator_config.MAX_BUSSES:  # noqa: SLF001
+                if len(self._fleet.get_busses()) < self._operator_config.MAX_BUSSES:
                     trips = self._timetable.next_trips(
                         self._time,
                         self._operator_config.OPERATIONS_CONFIG.PLANNING_LOOKAHEAD,
@@ -79,7 +88,8 @@ class OperationsPublicTransport(OperationsInterface):  # noqa: D101
                         for trip_id in (
                             t
                             for t in trips
-                            if t not in [b.route.trip_id for b in self._fleet._busses]  # noqa: SLF001
+                            if t
+                            not in [b.route.trip_id for b in self._fleet.get_busses()]
                         ):
                             trip = self._timetable.trip_by_id(trip_id)
                             route = self._build_route(trip)

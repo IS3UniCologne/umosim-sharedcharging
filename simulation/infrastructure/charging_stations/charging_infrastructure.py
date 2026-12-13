@@ -119,7 +119,7 @@ class ChargingInfrastructure:
             self._charging_stations.append(charging_station)
             self._charging_stations_by_location[location] = charging_station
 
-    def _broadcast_prices(self) -> Generator[Event, None, None]:
+    def _broadcast_prices(self) -> Generator[Event]:
         """Send the current hour's price per kWh to all stations at every full hour."""
         env = self._sim.env
         while True:

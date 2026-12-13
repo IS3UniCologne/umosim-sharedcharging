@@ -189,7 +189,7 @@ class ChargingStation(SimulationBase):
         """Register a listener for plug-in / plug-out events."""
         self._event_subscribers.append(subscriber)
 
-    def plug_in_notify(self) -> Generator[Event, None, None]:
+    def plug_in_notify(self) -> Generator[Event]:
         """Signal a plug-in and await acknowledgement from subscribers.
 
         Yields
@@ -212,7 +212,7 @@ class ChargingStation(SimulationBase):
                     x.processed_plug_in_event = self._env.event()
             self._vehicle_plugged_in = self._env.event()
 
-    def plug_out_notify(self) -> Generator[Event, None, None]:
+    def plug_out_notify(self) -> Generator[Event]:
         """Signal a plug-out and await acknowledgement from subscribers.
 
         Yields
@@ -236,7 +236,7 @@ class ChargingStation(SimulationBase):
 
             self._vehicle_unplugged = self._env.event()
 
-    def calc_current_queue_time(self) -> Generator[Event, None, None]:
+    def calc_current_queue_time(self) -> Generator[Event]:
         """Continuously estimate the expected queue wait time.
 
         Yields

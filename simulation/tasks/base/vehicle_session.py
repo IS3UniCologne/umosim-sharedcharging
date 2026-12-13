@@ -67,7 +67,7 @@ class VehicleSession(SimulationBase):
             self._holder,
         )
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Execute the session.
 
         Yields

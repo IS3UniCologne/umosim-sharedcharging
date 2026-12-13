@@ -66,7 +66,7 @@ class RelocationJob(ServiceJob):
         self._distance = distance
         self._vehicle_relocation_velocity_mm = vehicle_relocation_velocity_mm
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Execute relocation: select vehicles and move them to destination."""
         with self._vehicle_fleet.resource.request() as req:
             # Multiple service workers cannot access the vehicle list in parallel

@@ -197,7 +197,7 @@ class DemandFactory(SimulationBase):
                 "Loaded demand modifier %s (%d features).", path.name, len(features)
             )
 
-    def generate_demand(self) -> Generator[simpy.Event, Any, None]:
+    def generate_demand(self) -> Generator[simpy.Event, Any]:
         """
         Start one demand generation process per spatial unit.
 
@@ -215,9 +215,7 @@ class DemandFactory(SimulationBase):
 
         yield spawned.succeed()
 
-    def spawn_demand_process(
-        self, spatial_unit: str
-    ) -> Generator[simpy.Timeout, Any, None]:
+    def spawn_demand_process(self, spatial_unit: str) -> Generator[simpy.Timeout, Any]:
         """Generate the users that start in one spatial unit until the process is interrupted.
 
         Arrivals follow a Poisson process with a constant rate inside each time bucket.

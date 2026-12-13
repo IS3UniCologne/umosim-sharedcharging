@@ -209,7 +209,7 @@ class EnergySystem(SimulationBase, ABC):
         self._predicted_energy = None
 
     @abstractmethod
-    def refill(self, amount: float, duration: float) -> Generator[Event, None, None]:
+    def refill(self, amount: float, duration: float) -> Generator[Event]:
         """
         Refill energy (charge or refuel).
 

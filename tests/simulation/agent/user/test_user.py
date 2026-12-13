@@ -59,7 +59,7 @@ class FailingAllocationEngineStub:
 
     def request_vehicle_allocation(
         self, user: User, alternative: TransportationAlternative
-    ) -> Generator[Timeout, None, None]:
+    ) -> Generator[Timeout]:
         self.requested_prices.append(alternative.price)
         yield self._env.timeout(0)
 

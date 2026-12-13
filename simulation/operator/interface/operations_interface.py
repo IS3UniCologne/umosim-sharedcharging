@@ -24,5 +24,13 @@ class OperationsInterface(ABC):  # noqa: D101
         pass
 
     @abstractmethod
-    def execute(self) -> Generator[Event, None, None]:  # noqa: D102
-        pass
+    def execute(self) -> Generator[Event]:
+        """Run the operations of the operator as a SimPy process.
+
+        The operator starts this process once, in ``start_operations``.
+
+        Yields
+        ------
+        Event
+            SimPy events the operations wait on.
+        """

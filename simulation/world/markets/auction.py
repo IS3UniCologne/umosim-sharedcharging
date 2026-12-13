@@ -73,7 +73,7 @@ class Auction(SimulationBase, ABC, Generic[BidT, ResultT]):
         return self._is_open
 
     @abstractmethod
-    def run(self) -> Generator[Event, None, None]:
+    def run(self) -> Generator[Event]:
         """
         Drive the auction lifecycle.
 

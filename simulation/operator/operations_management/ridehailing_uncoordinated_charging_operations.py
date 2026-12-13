@@ -103,9 +103,7 @@ class RideHailingUncoordinatedChargingOperations(RideHailingOperations):  # noqa
         availability[session.destination] -= 1
         self._virtual_charging_infrastructure.update(availability=availability)
 
-    def _update_after_arrival(
-        self, session: ChargingSession
-    ) -> Generator[Event, Any, None]:
+    def _update_after_arrival(self, session: ChargingSession) -> Generator[Event, Any]:
         # as soon as the started_queuing or started_charging event is triggered, we know the vehicle has arrived and
         # is either occupying a slot in the queue, at the plugs, or the task has aborted
         yield AnyOf(

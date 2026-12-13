@@ -46,7 +46,7 @@ class ServiceWorkerRelocationTask(VehicleTask[SharedVehicle]):
         super().__init__(sim, vehicle, destination)
         self._relocation_duration = relocation_duration
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         """Relocate vehicle to destination.
 
         Yields

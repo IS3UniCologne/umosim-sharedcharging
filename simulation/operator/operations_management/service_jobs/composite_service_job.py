@@ -25,7 +25,7 @@ class CompositeServiceJob(ServiceJob):
         super().__init__(sim)
         self._sub_jobs: list[ServiceJob] = []
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Execute all sub-jobs in parallel and wait for completion."""
         events = []
         for job in self._sub_jobs:

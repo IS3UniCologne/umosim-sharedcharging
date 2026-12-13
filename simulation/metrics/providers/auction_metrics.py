@@ -87,9 +87,9 @@ class AuctionMetrics(MetricsBase):
         """Extract metrics from a SharedChargingAuction."""
         auction_metrics = MetricsDict()
 
-        last_state = getattr(auction, "_last_auction_state", {})
+        last_state = auction.last_auction_state
 
-        if not last_state:
+        if last_state is None:
             # Auction hasn't cleared yet
             return MetricsDict(
                 {
@@ -107,10 +107,10 @@ class AuctionMetrics(MetricsBase):
                 }
             )
 
-        timeslot = last_state.get("timeslot", -1)
-        available_capacity_dict = last_state.get("available_capacity", {})
-        bids_dict = last_state.get("bids", {})
-        results_dict = last_state.get("results", {})
+        timeslot = last_state["timeslot"]
+        available_capacity_dict = last_state["available_capacity"]
+        bids_dict = last_state["bids"]
+        results_dict = last_state["results"]
 
         total_available = 0
         total_cleared = 0
