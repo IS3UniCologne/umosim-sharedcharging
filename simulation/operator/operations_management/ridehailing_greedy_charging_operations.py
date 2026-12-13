@@ -71,7 +71,7 @@ class RideHailingGreedyChargingOperations(RideHailingOperations):
     def job_transactions(self):  # noqa: ANN201, D102
         return pd.DataFrame(self._job_transactions)
 
-    def execute(self) -> Generator[Timeout, None, None]:
+    def execute(self) -> Generator[Timeout]:
         """Run main loop of greedy lowest-soc, closest-charging-station operations.
 
         Yields
@@ -221,7 +221,7 @@ class RideHailingGreedyChargingOperations(RideHailingOperations):
                 )
                 self._env.process(self._execute_autonomous_charging_session(session))
 
-    def _track_session(self, session: ChargingSession) -> Generator[AnyOf, Any, None]:
+    def _track_session(self, session: ChargingSession) -> Generator[AnyOf, Any]:
         yield AnyOf(self._env, [session.finished, self._world.simulation_finished])
 
         # TODO: This should use new transactions

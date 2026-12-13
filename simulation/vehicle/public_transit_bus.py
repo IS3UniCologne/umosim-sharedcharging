@@ -78,7 +78,7 @@ class Bus(PublicTransitVehicle):
 
         self._process: Event = self._env.process(self._run())
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         """Drive the bus along its scheduled stops until it reaches the terminal.
 
         Time 12:00:00 - Departure 12:10:00 - wait
@@ -138,7 +138,7 @@ class Bus(PublicTransitVehicle):
 
         self._has_reached_terminal.succeed()
 
-    def _move_to_next_stop(self) -> Generator[Event, None, None]:
+    def _move_to_next_stop(self) -> Generator[Event]:
         route_segment = self._route.route_segment_by_id(self._current_stop.stop_id)
         yield self._env.process(self._move(route_segment))
 

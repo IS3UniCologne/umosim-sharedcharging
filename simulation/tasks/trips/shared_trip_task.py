@@ -64,7 +64,7 @@ class SharedTripTask(VehicleTask["SharedVehicle"]):
         """Get the energy consumed during the trip."""
         return self._energy_consumed
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         # Walk to vehicle
         # TODO: Let User handle their own state transitions
         self._user.state = UserState.MOVING_TO_VEHICLE

@@ -73,7 +73,7 @@ class FleetBaseChargingJob(ServiceJob):
         self._charging_power = charging_power
         self._vehicle_relocation_velocity = vehicle_relocation_velocity
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Execute batch charging: select vehicles, relocate, and charge."""
         # Get position of fleet base (centroid of hexagon)
         fleet_base_lat, fleet_base_lng = self._sim.geo_env.get_centroid(

@@ -57,7 +57,7 @@ class FleetBaseChargingTask(VehicleTask["SharedVehicle"]):
             return 0.0
         return (energy_deficit / self._charging_power) * 60 / self._linearization_factor
 
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         duration = self._compute_charging_duration()
         if duration <= 0:
             self.logger.debug(

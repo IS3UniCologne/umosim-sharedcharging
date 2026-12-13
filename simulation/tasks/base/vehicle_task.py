@@ -114,7 +114,7 @@ class VehicleTask(SimulationBase, ABC, Generic[VehicleT]):
         """
         raise TaskAborted
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Execute the task with state management.
 
         Handles state transitions and logging.
@@ -157,7 +157,7 @@ class VehicleTask(SimulationBase, ABC, Generic[VehicleT]):
             raise
 
     @abstractmethod
-    def _run(self) -> Generator[Event, None, None]:
+    def _run(self) -> Generator[Event]:
         """Implement the task logic.
 
         Subclasses put their execution logic here.

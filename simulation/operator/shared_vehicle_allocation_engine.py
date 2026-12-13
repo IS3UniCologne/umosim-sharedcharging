@@ -55,7 +55,7 @@ class SharedVehicleAllocationEngine(AllocationEngine):
             tuple[User, TransportationAlternative]
         ] = []
 
-    def run(self) -> Generator[Event, None, None]:
+    def run(self) -> Generator[Event]:
         """
         Process queued allocation requests in batches.
 

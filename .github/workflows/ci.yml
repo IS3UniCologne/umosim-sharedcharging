@@ -138,7 +138,12 @@ jobs:
 
   fast-test:
     runs-on: ubuntu-latest
-    name: Fast Tests (unit + integration)
+    name: Fast Tests (unit + integration), Python ${{ matrix.python }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The classifiers in pyproject.toml list the same versions (a version missing here goes untested)
+        python: &python-versions ["3.13", "3.14", "3.15"]
     steps:
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v7
@@ -155,12 +160,16 @@ jobs:
       - name: Run Fast Tests
         id: fast_test
         run: |
-          nox -rs pytest_fast
+          nox -rs pytest_fast-${{ matrix.python }}
 
   end-to-end-test:
     runs-on: ubuntu-latest
-    name: End-to-End Test
+    name: End-to-End Test, Python ${{ matrix.python }}
     needs: fast-test # Ensure fast tests pass before running end-to-end tests
+    strategy:
+      fail-fast: false
+      matrix:
+        python: *python-versions
     steps:
       - name: Install the latest version of uv
         uses: astral-sh/setup-uv@v7
@@ -177,14 +186,14 @@ jobs:
       - name: Run End-to-End Tests
         id: end_to_end_test
         run: |
-          nox -rs pytest_e2e
+          nox -rs pytest_e2e-${{ matrix.python }}
 
-      # Attempt number keeps the artifact name unique (a re-run uploads into the same run)
+      # Version and attempt number keep the artifact name unique (each version and each re-run upload into the same run)
       - name: Upload simulation logs on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: end-to-end-logs-attempt-${{ github.run_attempt }}
+          name: end-to-end-logs-${{ matrix.python }}-attempt-${{ github.run_attempt }}
           path: data/test_output/logs/
 
       - name: Show the end of each simulation log on failure
