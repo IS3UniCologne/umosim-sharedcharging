@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from simpy import AnyOf
 
@@ -121,7 +121,7 @@ class CentralChargingPlanner(SimulationBase):
         self._participants.append(participant)
         return len(self._participants) - 1
 
-    def run(self) -> Generator[Event, None, None]:
+    def run(self) -> Generator[Event]:
         """Plan charging for all participants once per planning interval.
 
         Yields
@@ -205,7 +205,7 @@ class CentralChargingPlanner(SimulationBase):
 
     def _release_capacity_after_arrival(
         self, session: ChargingSession
-    ) -> Generator[Event, Any, None]:
+    ) -> Generator[Event, Any]:
         # once the vehicle queues or plugs in (or the session is over because the task
         # was aborted), the real station accounts for it and the virtual block is lifted
         yield AnyOf(
@@ -221,9 +221,6 @@ class CentralChargingPlanner(SimulationBase):
     def _shift_capacity(self, location: RegionId, delta: int) -> None:
         assert self._virtual_charging_infrastructure is not None
         # without a lookahead the availability is a plain location -> capacity mapping
-        availability = cast(
-            "dict[RegionId, int]",
-            self._virtual_charging_infrastructure.get_available_capacity(),
-        )
+        availability = self._virtual_charging_infrastructure.get_available_capacity()
         availability[location] += delta
         self._virtual_charging_infrastructure.update(availability=availability)

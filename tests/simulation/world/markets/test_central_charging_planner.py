@@ -215,7 +215,7 @@ class TestPlanningRound:
     ) -> None:
         rounds: list[float] = []
 
-        def listen() -> Generator[simpy.Event, dict[str, Any], None]:
+        def listen() -> Generator[simpy.Event, dict[str, Any]]:
             while True:
                 plan = yield planner.plan_announced
                 rounds.append(plan["time"])

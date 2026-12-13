@@ -64,7 +64,7 @@ class RideHailingCentrallyPlannedChargingOperations(
     def job_transactions(self) -> pd.DataFrame:  # noqa: D102
         return pd.DataFrame(self._job_transactions)
 
-    def execute(self) -> Generator[Event, None, None]:
+    def execute(self) -> Generator[Event]:
         """Do nothing: the planner decides when to plan and calls back into this fleet.
 
         Yields
@@ -98,7 +98,7 @@ class RideHailingCentrallyPlannedChargingOperations(
         self.logger.debug("Charging sessions started: %s.", len(sessions))
         return sessions
 
-    def _track_session(self, session: ChargingSession) -> Generator[AnyOf, Any, None]:
+    def _track_session(self, session: ChargingSession) -> Generator[AnyOf, Any]:
         yield AnyOf(self._env, [session.finished, self._world.simulation_finished])
         self._job_transactions.append(
             {
