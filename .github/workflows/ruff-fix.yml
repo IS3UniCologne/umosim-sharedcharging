@@ -45,6 +45,6 @@ jobs:
       - name: Commit fixes done by ruff
         if: ${{ env.USE_APP == 'true' }}
         # Pinned to v7.2.1, since this action holds a token that may push to develop
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c
+        uses: stefanzweifel/git-auto-commit-action@ba8f12b1ba51822476f48735ae8e6308bd9f8be6
         with:
           commit_message: "chore: fix style with ruff"
