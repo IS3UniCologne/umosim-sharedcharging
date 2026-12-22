@@ -47,6 +47,9 @@ class ChargingSession:
     ) -> ChargingSession:
         """Create a charging session.
 
+        The drive to the station starts at the destination of the vehicle's current session.
+        A parked vehicle starts now, from its position.
+
         Parameters
         ----------
         sim : SimulationContext
@@ -62,13 +65,16 @@ class ChargingSession:
         -------
         ChargingSession
         """
-        distance = vehicle.position << charging_station.centre
-        estimated_arrival_time = sim.env.now + distance / vehicle.velocity
+        distance = vehicle.destination << charging_station.centre
+        departure_time = max(sim.env.now, vehicle.estimated_completion_time)
+        estimated_arrival_time = departure_time + vehicle.calculate_travel_time(
+            distance
+        )
 
         charging_duration = (
             (
                 vehicle.energy_system.capacity
-                - vehicle.energy_system.current_energy_absolute
+                - vehicle.energy_system.predicted_energy
                 + vehicle.energy_system.calculate_energy_required(distance)
             )
             / charging_station.power

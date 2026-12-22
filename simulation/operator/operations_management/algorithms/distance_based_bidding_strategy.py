@@ -31,6 +31,7 @@ def get_bid(
     Compute charging capacity bids with distance-based prices.
 
     Prices decay exponentially with distance from the vehicle to the charging station.
+    A driving vehicle counts from its destination, since its position changes only when a movement ends.
     Cutoff distance is 10 km, beyond which bids are zero.
 
     Parameters
@@ -79,7 +80,7 @@ def get_bid(
 
     relevant_distance_matrix = distance_matrix.loc[list(auctioned_capacity.keys())]
     for vehicle in vehicles_to_charge:
-        vehicle_hex = vehicle.position.get_region_id()
+        vehicle_hex = vehicle.destination.get_region_id()
         vehicle_id = vehicle.uid
 
         # Get nearest charging station (.loc -> destination, [[]] -> Origin)

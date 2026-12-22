@@ -22,6 +22,10 @@ from simulation.operator.operations_management.ride_hailing_operations import (
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+    from simulation.helper.types import RegionId
+    from simulation.infrastructure.charging_stations.charging_station import (
+        ChargingStation,
+    )
     from simulation.operator.operations_management.operations import (
         OperationsDependencies,
     )
@@ -165,15 +169,27 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
 
         return charging_plans
 
-    def calculate_charging_plan(self, vehicles_to_charge: list[Vehicle]):  # noqa: ANN201
+    def calculate_charging_plan(
+        self, vehicles_to_charge: list[Vehicle]
+    ) -> list[list[tuple[RegionId, RegionId, int, float, ChargingStation, Vehicle]]]:
+        """Assign each vehicle to the nearest charging station it can reach.
+
+        A driving vehicle counts from the region of its destination, since its position changes only when a movement ends.
+        Without a queue, a station takes vehicles until its free plugs run out.
+        With a queue, an electric vehicle takes the nearest station whose queue holds at most 0, 2, 5 or 10 vehicles, in that order.
+        If every queue is longer, it takes the nearest station.
+
+        Parameters
+        ----------
+        vehicles_to_charge : list of Vehicle
+            Vehicles below the recharge threshold.
+
+        Returns
+        -------
+        list of list of tuple
+            One plan per vehicle with one charging entry: origin region, station location,
+            vehicles to pick up, distance to the station, station and vehicle.
         """
-        :param vehicles_to_charge: List of vehicles to be charged
-        :return: all_charging_plans and used capacity per mode
-                all_charging_plans {"SharedKickScooter":[[(origin, destination, number of vehicles to pick up, destination to base), ()], [()],
-                "SharedScooter": [], "SharedCar":[]}
-                used_capacity = [1, 3, 5] => per available vehicle mode returns number of service workers assigned to charge these vehicles
-                => 1 SW for Kick Scooter, 3 for Shared Scooter, 5 for Shared Cars
-        """  # noqa: D205
         # Fleet State
 
         # We calculate for each vehicle mode dedicated charging plans based on the available resources
@@ -206,14 +222,14 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
                 }
 
         for vehicle in vehicles_to_charge:
-            hex = vehicle.position.get_region_id()
+            region = vehicle.destination.get_region_id()
 
             # Get nearest charging station (.loc -> destination, [[]] -> Origin)
             if not self._allow_queue:
                 # considering only the ones with remaining capacity from other charging plans
                 sorted_base_list = self._distance_matrix.loc[
                     list(capacity_to_consider.keys())
-                ][[hex]].sort_values(by=hex, ascending=True)
+                ][[region]].sort_values(by=region, ascending=True)
 
                 if sorted_base_list.empty:
                     # no charging stations available because capacity exhausted
@@ -237,15 +253,15 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
                         selected_base,
                     )
                     continue
-                selected_charging_station = [  # noqa: RUF015
+                selected_charging_station = next(
                     x
                     for x in self._operator.charging_infrastructure.charging_stations
                     if x.location == selected_base
-                ][0]
+                )
             else:
                 sorted_base_list = self._distance_matrix.loc[
                     self._operator.charging_infrastructure.get_locations()
-                ][[hex]].sort_values(by=hex, ascending=True)
+                ][[region]].sort_values(by=region, ascending=True)
 
                 selected_base = None
                 selected_base_distance = None
@@ -271,7 +287,7 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
                                     selected_charging_station = (
                                         selected_charging_station[0]
                                     )
-                                    selected_base_distance = row_base[hex]
+                                    selected_base_distance = row_base[region]
                                     selected_base_distance += self._base_buffer
                                     break
                         else:
@@ -298,7 +314,7 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
                                     selected_charging_station = (
                                         selected_charging_station[0]
                                     )
-                                    selected_base_distance = row_base[hex]
+                                    selected_base_distance = row_base[region]
                                     selected_base_distance += self._base_buffer
                                     break
 
@@ -331,12 +347,12 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
                             for x in self._operator.charging_infrastructure.charging_stations
                         ]
                         if len(available_charging_stations) > 0:
-                            selected_charging_station = [  # noqa: RUF015
+                            selected_charging_station = next(
                                 x
                                 for x in available_charging_stations
                                 if x.location == selected_base
-                            ][0]
-                            selected_base_distance = row_base[hex]
+                            )
+                            selected_base_distance = row_base[region]
                             break
                     # How many vehicles can we move to the base and charge?
                     if (
@@ -357,7 +373,7 @@ class RideHailingBaseChargingOperations(RideHailingOperations):  # noqa: D101
 
             # Charging Task from current region to fleet base
             charging_entry = (
-                hex,
+                region,
                 selected_base,
                 pick_up_vehicles,
                 selected_base_distance,
