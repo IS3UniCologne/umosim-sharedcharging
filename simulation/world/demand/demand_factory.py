@@ -216,18 +216,29 @@ class DemandFactory(SimulationBase):
         yield spawned.succeed()
 
     def spawn_demand_process(self, spatial_unit: str) -> Generator[simpy.Timeout, Any]:
-        """Spawn a demand generator on given spatial unit.
+        """Generate the users that start in one spatial unit until the process is interrupted.
+
+        Arrivals follow a Poisson process with a constant rate inside each time bucket.
+        The rate is the arrival rate of the current demand slice multiplied by the demand modifier of the spatial unit.
+
+        An arrival that falls at or after the end of its time bucket creates no user.
+        The process then draws again at that end with the rate of the next time bucket (exact, exponential waits are memoryless).
+
+        A time bucket without a demand slice has no arrivals.
+        A demand modifier of 0 ends the process.
 
         Parameters
         ----------
         spatial_unit : str
-            The hexagon ID of the spatial unit for which to spawn the demand generator.
+            Hexagon ID of the origin.
 
         Yields
         ------
         simpy.Timeout
-            A timeout until the next demand is generated based on the demand profile.
+            Timeout until the next arrival or the end of the time bucket, whichever comes first.
         """
+        bucket_minutes = self._temporal_resolution * 60
+
         # Run until simulation ends
         while True:
             try:
@@ -241,6 +252,9 @@ class DemandFactory(SimulationBase):
 
                 key: _SliceKey = (spatial_unit, int(time_bucket), non_working_day)
                 demand_slice = self._demand_slices.get(key)
+                now = self._time.now()
+                # A whole number of minutes, so a timeout of bucket_end - now lands exactly on it
+                bucket_end = (now // bucket_minutes + 1) * bucket_minutes
                 if demand_slice is None:
                     # No slice means no arrivals in the sample, so wait for the next time bucket
                     self.logger.debug(
@@ -250,11 +264,7 @@ class DemandFactory(SimulationBase):
                         non_working_day,
                         self._time.now(),
                     )
-                    bucket_in_minutes = self._temporal_resolution * 60
-                    time_to_next_bucket = bucket_in_minutes - (
-                        self._time.now() % bucket_in_minutes
-                    )
-                    yield self._env.timeout(time_to_next_bucket)
+                    yield self._env.timeout(bucket_end - now)
                     continue
 
                 modifier = self._modifiers.get(spatial_unit, 1.0)
@@ -265,13 +275,15 @@ class DemandFactory(SimulationBase):
                     )
                     break
 
-                # TODO: is this a viable way of modifying exponential sampling using the scale factor?
-                # TODO: if we wait for longer than the timebucket is long, we should probably consider no demand (otherwise we spawn this in the next timebucket and skew the real demand distribution)
                 inter_arrival_time = self._rng.exponential(
-                    1.0 / demand_slice.arrival_rate / modifier
-                ) * float(self._temporal_resolution * 60)
-                yield self._env.timeout(inter_arrival_time)
+                    bucket_minutes / (demand_slice.arrival_rate * modifier)
+                )
+                # Compare the time simpy schedules at, since inter_arrival_time < bucket_end - now can still round onto the bucket end
+                if now + inter_arrival_time >= bucket_end:
+                    yield self._env.timeout(bucket_end - now)
+                    continue
 
+                yield self._env.timeout(inter_arrival_time)
                 destination_index = self._rng.multinomial(
                     1, demand_slice.destination_probabilities
                 ).argmax()
